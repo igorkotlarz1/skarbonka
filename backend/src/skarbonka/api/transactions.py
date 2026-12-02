@@ -16,6 +16,7 @@ from skarbonka.db.models import Allocation, Category, Merchant, Transaction
 from skarbonka.domain.allocations import owner_change
 from skarbonka.domain.categories import UnknownCategoryError, category_by_path
 from skarbonka.domain.categorize import categorize
+from skarbonka.domain.settlements import LockedError, ensure_unlocked
 from skarbonka.domain.splits import SettledError, SplitError, SplitPart, split_transaction
 from skarbonka.domain.suggestions import RuleSuggestion, rule_suggestion
 
@@ -113,6 +114,14 @@ def atomic(session: Session) -> Iterator[None]:
     except BaseException:
         session.rollback()
         raise
+
+
+def unlocked(allocations: Sequence[Allocation]) -> None:
+    """409 when any allocation belongs to a sent settlement."""
+    try:
+        ensure_unlocked(allocations)
+    except LockedError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
 
 
 def category_paths(session: Session) -> dict[int, str]:
@@ -238,6 +247,7 @@ def patch_allocation(allocation_id: int, body: AllocationPatch, session: Session
     allocation = session.get(Allocation, allocation_id)
     if allocation is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "no such allocation")
+    unlocked([allocation])
     set_category = "category" in body.model_fields_set
     with atomic(session):
         owner_change(
@@ -266,6 +276,7 @@ def accept_suggestion(
     allocation = session.get(Allocation, allocation_id)
     if allocation is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "no such allocation")
+    unlocked([allocation])
     suggested = allocation.suggested_category_id
     if suggested is None:
         raise HTTPException(status.HTTP_409_CONFLICT, "nothing to accept")
@@ -314,6 +325,7 @@ def bulk_change(body: BulkChange, session: SessionDep) -> BulkResult:
     missing = wanted - {a.id for a in allocations}
     if missing:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"no such allocations: {sorted(missing)}")
+    unlocked(allocations)
     set_category = "category" in body.model_fields_set
     category_id = _category_id(session, body.category) if set_category else None
     with atomic(session):

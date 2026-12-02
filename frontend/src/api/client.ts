@@ -14,6 +14,12 @@ export type PatchResult = Schemas['PatchResult']
 export type RuleSuggestion = Schemas['RuleSuggestion']
 export type RuleSpec = Schemas['RuleSpec-Output'] // a suggestion's rule, posted back as is
 export type SplitIn = Schemas['SplitIn']
+export type SettlementSummary = Schemas['SummaryOut']
+export type Settlement = Schemas['SettlementOut']
+export type SettlementListItem = Schemas['SettlementListItem']
+export type SettlementCreate = Schemas['CreateIn']
+export type RefundCandidate = Schemas['CandidateOut']
+export type LinkPayments = Schemas['LinkIn']
 
 export class ApiError extends Error {
   readonly status: number
@@ -53,6 +59,7 @@ async function request<T>(method: string, path: string, body?: unknown, query?: 
     }
     throw new ApiError(response.status, detail)
   }
+  if (response.status === 204) return undefined as T
   return (await response.json()) as T
 }
 
@@ -61,4 +68,5 @@ export const api = {
   patch: <T>(path: string, body: unknown) => request<T>('PATCH', path, body),
   post: <T>(path: string, body: unknown) => request<T>('POST', path, body),
   put: <T>(path: string, body: unknown) => request<T>('PUT', path, body),
+  delete: <T>(path: string) => request<T>('DELETE', path),
 }

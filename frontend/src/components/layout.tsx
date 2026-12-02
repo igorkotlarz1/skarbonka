@@ -25,6 +25,13 @@ export function Layout() {
             >
               Przegląd
             </Link>
+            <Link
+              to="/rozliczenia"
+              className="text-muted-foreground hover:text-foreground"
+              activeProps={{ className: 'text-foreground font-medium' }}
+            >
+              Rozliczenia
+            </Link>
           </nav>
           <div className="ml-auto">
             <ThemeToggle />

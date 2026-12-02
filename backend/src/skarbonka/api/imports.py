@@ -7,10 +7,11 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from skarbonka.api.deps import get_category_model, get_ml_threshold, get_session
+from skarbonka.api.deps import get_category_model, get_ml_threshold, get_now, get_session
 from skarbonka.categorization.classifier import CategoryPredictor
 from skarbonka.db.models import ImportBatch
 from skarbonka.domain.imports import ImportStats, import_ing_file, to_stats
+from skarbonka.domain.settlements import match_refunds
 
 router = APIRouter(prefix="/imports", tags=["imports"])
 
@@ -34,6 +35,8 @@ async def create_imports(
         name = upload.filename or "unnamed.csv"
         results.append(import_ing_file(session, name, raw, model=model, threshold=threshold))
         session.commit()
+    match_refunds(session, get_now())  # a new transfer may be the parents' refund
+    session.commit()
     return ImportResponse(imports=results)
 
 

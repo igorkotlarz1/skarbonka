@@ -743,6 +743,413 @@
      }
     }
    }
+  },
+  "/settlements": {
+   "get": {
+    "tags": [
+     "settlements"
+    ],
+    "summary": "List Settlements",
+    "operationId": "list_settlements_settlements_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SettlementListItem"
+         },
+         "type": "array",
+         "title": "Response List Settlements Settlements Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "settlements"
+    ],
+    "summary": "Create",
+    "operationId": "create_settlements_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreateIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SettlementOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/settlements/preview": {
+   "get": {
+    "tags": [
+     "settlements"
+    ],
+    "summary": "Preview",
+    "description": "What a new settlement for the period would contain; nothing is saved.",
+    "operationId": "preview_settlements_preview_get",
+    "parameters": [
+     {
+      "name": "period_end",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date",
+       "title": "Period End"
+      }
+     },
+     {
+      "name": "period_start",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Period Start"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SummaryOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/settlements/match-refunds": {
+   "post": {
+    "tags": [
+     "settlements"
+    ],
+    "summary": "Match Refunds",
+    "description": "Link incoming transfers equal to a sent settlement's total (also runs after imports).",
+    "operationId": "match_refunds_settlements_match_refunds_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MatchResult"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/settlements/{settlement_id}": {
+   "get": {
+    "tags": [
+     "settlements"
+    ],
+    "summary": "Get Settlement",
+    "operationId": "get_settlement_settlements__settlement_id__get",
+    "parameters": [
+     {
+      "name": "settlement_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Settlement Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SettlementOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "settlements"
+    ],
+    "summary": "Delete",
+    "operationId": "delete_settlements__settlement_id__delete",
+    "parameters": [
+     {
+      "name": "settlement_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Settlement Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/settlements/{settlement_id}/send": {
+   "post": {
+    "tags": [
+     "settlements"
+    ],
+    "summary": "Send",
+    "description": "Freeze the total and lock its allocations (the email itself comes in M11).",
+    "operationId": "send_settlements__settlement_id__send_post",
+    "parameters": [
+     {
+      "name": "settlement_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Settlement Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SettlementOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/settlements/{settlement_id}/reopen": {
+   "post": {
+    "tags": [
+     "settlements"
+    ],
+    "summary": "Reopen",
+    "description": "Back to a draft for corrections (unlocks its allocations); not once it is paid.",
+    "operationId": "reopen_settlements__settlement_id__reopen_post",
+    "parameters": [
+     {
+      "name": "settlement_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Settlement Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SettlementOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/settlements/{settlement_id}/refund-candidates": {
+   "get": {
+    "tags": [
+     "settlements"
+    ],
+    "summary": "Refund Candidates",
+    "operationId": "refund_candidates_settlements__settlement_id__refund_candidates_get",
+    "parameters": [
+     {
+      "name": "settlement_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Settlement Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/CandidateOut"
+         },
+         "title": "Response Refund Candidates Settlements  Settlement Id  Refund Candidates Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/settlements/{settlement_id}/payments": {
+   "post": {
+    "tags": [
+     "settlements"
+    ],
+    "summary": "Link Payments",
+    "description": "Link transfers by hand (two transfers, a rounded amount) or mark it paid anyway.",
+    "operationId": "link_payments_settlements__settlement_id__payments_post",
+    "parameters": [
+     {
+      "name": "settlement_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Settlement Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LinkIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SettlementOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
@@ -921,6 +1328,50 @@
     ],
     "title": "BulkResult"
    },
+   "CandidateOut": {
+    "properties": {
+     "transaction_id": {
+      "type": "integer",
+      "title": "Transaction Id"
+     },
+     "transaction_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Transaction Date"
+     },
+     "counterparty": {
+      "type": "string",
+      "title": "Counterparty"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "amount": {
+      "type": "string",
+      "title": "Amount"
+     },
+     "exact": {
+      "type": "boolean",
+      "title": "Exact"
+     },
+     "suggested": {
+      "type": "boolean",
+      "title": "Suggested"
+     }
+    },
+    "type": "object",
+    "required": [
+     "transaction_id",
+     "transaction_date",
+     "counterparty",
+     "title",
+     "amount",
+     "exact",
+     "suggested"
+    ],
+    "title": "CandidateOut"
+   },
    "CategorizeStats": {
     "properties": {
      "merchants_linked": {
@@ -991,6 +1442,62 @@
      "excluded_from_settlement"
     ],
     "title": "CategoryOut"
+   },
+   "CategoryTotalOut": {
+    "properties": {
+     "category": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category"
+     },
+     "total": {
+      "type": "string",
+      "title": "Total"
+     },
+     "previous_total": {
+      "type": "string",
+      "title": "Previous Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "category",
+     "total",
+     "previous_total"
+    ],
+    "title": "CategoryTotalOut"
+   },
+   "CreateIn": {
+    "properties": {
+     "period_start": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Period Start"
+     },
+     "period_end": {
+      "type": "string",
+      "format": "date",
+      "title": "Period End"
+     }
+    },
+    "type": "object",
+    "required": [
+     "period_end"
+    ],
+    "title": "CreateIn"
    },
    "HTTPValidationError": {
     "properties": {
@@ -1089,6 +1596,93 @@
     "title": "ImportStats",
     "description": "What happened to one file. Holds no row content, so it is safe to show and log."
    },
+   "LineOut": {
+    "properties": {
+     "allocation_id": {
+      "type": "integer",
+      "title": "Allocation Id"
+     },
+     "transaction_id": {
+      "type": "integer",
+      "title": "Transaction Id"
+     },
+     "transaction_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Transaction Date"
+     },
+     "counterparty": {
+      "type": "string",
+      "title": "Counterparty"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "merchant": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Merchant"
+     },
+     "category": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category"
+     },
+     "amount": {
+      "type": "string",
+      "title": "Amount"
+     },
+     "late": {
+      "type": "boolean",
+      "title": "Late"
+     }
+    },
+    "type": "object",
+    "required": [
+     "allocation_id",
+     "transaction_id",
+     "transaction_date",
+     "counterparty",
+     "title",
+     "merchant",
+     "category",
+     "amount",
+     "late"
+    ],
+    "title": "LineOut"
+   },
+   "LinkIn": {
+    "properties": {
+     "transaction_ids": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Transaction Ids"
+     },
+     "mark_paid": {
+      "type": "boolean",
+      "title": "Mark Paid",
+      "default": false
+     }
+    },
+    "type": "object",
+    "title": "LinkIn"
+   },
    "ManualCategory": {
     "properties": {
      "category": {
@@ -1124,6 +1718,19 @@
      "category"
     ],
     "title": "ManualCategory"
+   },
+   "MatchResult": {
+    "properties": {
+     "matched": {
+      "type": "integer",
+      "title": "Matched"
+     }
+    },
+    "type": "object",
+    "required": [
+     "matched"
+    ],
+    "title": "MatchResult"
    },
    "PatchResult": {
     "properties": {
@@ -1199,6 +1806,35 @@
     ],
     "title": "PatchResult",
     "description": "The changed allocation, plus a rule proposal when a category was set by hand."
+   },
+   "PaymentOut": {
+    "properties": {
+     "transaction_id": {
+      "type": "integer",
+      "title": "Transaction Id"
+     },
+     "transaction_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Transaction Date"
+     },
+     "amount": {
+      "type": "string",
+      "title": "Amount"
+     },
+     "matched_by": {
+      "type": "string",
+      "title": "Matched By"
+     }
+    },
+    "type": "object",
+    "required": [
+     "transaction_id",
+     "transaction_date",
+     "amount",
+     "matched_by"
+    ],
+    "title": "PaymentOut"
    },
    "PreviewOut": {
     "properties": {
@@ -1684,6 +2320,195 @@
     "title": "RuleSuggestion",
     "description": "A ready `POST /rules` body plus how many other transactions it would recategorize now."
    },
+   "SettlementListItem": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "period_start": {
+      "type": "string",
+      "format": "date",
+      "title": "Period Start"
+     },
+     "period_end": {
+      "type": "string",
+      "format": "date",
+      "title": "Period End"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "total": {
+      "type": "string",
+      "title": "Total"
+     },
+     "sent_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sent At"
+     },
+     "paid_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Paid At"
+     },
+     "paid_amount": {
+      "type": "string",
+      "title": "Paid Amount"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "period_start",
+     "period_end",
+     "status",
+     "total",
+     "sent_at",
+     "paid_at",
+     "paid_amount"
+    ],
+    "title": "SettlementListItem"
+   },
+   "SettlementOut": {
+    "properties": {
+     "period_start": {
+      "type": "string",
+      "format": "date",
+      "title": "Period Start"
+     },
+     "period_end": {
+      "type": "string",
+      "format": "date",
+      "title": "Period End"
+     },
+     "date_basis": {
+      "type": "string",
+      "title": "Date Basis",
+      "default": "transaction_date"
+     },
+     "total": {
+      "type": "string",
+      "title": "Total"
+     },
+     "previous_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Previous Id"
+     },
+     "previous_total": {
+      "type": "string",
+      "title": "Previous Total"
+     },
+     "uncategorized": {
+      "type": "integer",
+      "title": "Uncategorized"
+     },
+     "categories": {
+      "items": {
+       "$ref": "#/components/schemas/CategoryTotalOut"
+      },
+      "type": "array",
+      "title": "Categories"
+     },
+     "lines": {
+      "items": {
+       "$ref": "#/components/schemas/LineOut"
+      },
+      "type": "array",
+      "title": "Lines"
+     },
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "sent_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sent At"
+     },
+     "paid_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Paid At"
+     },
+     "paid_amount": {
+      "type": "string",
+      "title": "Paid Amount"
+     },
+     "payments": {
+      "items": {
+       "$ref": "#/components/schemas/PaymentOut"
+      },
+      "type": "array",
+      "title": "Payments"
+     }
+    },
+    "type": "object",
+    "required": [
+     "period_start",
+     "period_end",
+     "total",
+     "previous_id",
+     "previous_total",
+     "uncategorized",
+     "categories",
+     "lines",
+     "id",
+     "status",
+     "created_at",
+     "sent_at",
+     "paid_at",
+     "paid_amount",
+     "payments"
+    ],
+    "title": "SettlementOut"
+   },
    "SplitIn": {
     "properties": {
      "parts": {
@@ -1737,6 +2562,74 @@
      "amount"
     ],
     "title": "SplitPartIn"
+   },
+   "SummaryOut": {
+    "properties": {
+     "period_start": {
+      "type": "string",
+      "format": "date",
+      "title": "Period Start"
+     },
+     "period_end": {
+      "type": "string",
+      "format": "date",
+      "title": "Period End"
+     },
+     "date_basis": {
+      "type": "string",
+      "title": "Date Basis",
+      "default": "transaction_date"
+     },
+     "total": {
+      "type": "string",
+      "title": "Total"
+     },
+     "previous_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Previous Id"
+     },
+     "previous_total": {
+      "type": "string",
+      "title": "Previous Total"
+     },
+     "uncategorized": {
+      "type": "integer",
+      "title": "Uncategorized"
+     },
+     "categories": {
+      "items": {
+       "$ref": "#/components/schemas/CategoryTotalOut"
+      },
+      "type": "array",
+      "title": "Categories"
+     },
+     "lines": {
+      "items": {
+       "$ref": "#/components/schemas/LineOut"
+      },
+      "type": "array",
+      "title": "Lines"
+     }
+    },
+    "type": "object",
+    "required": [
+     "period_start",
+     "period_end",
+     "total",
+     "previous_id",
+     "previous_total",
+     "uncategorized",
+     "categories",
+     "lines"
+    ],
+    "title": "SummaryOut"
    },
    "TransactionOut": {
     "properties": {

@@ -255,6 +255,159 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/settlements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Settlements */
+        get: operations["list_settlements_settlements_get"];
+        put?: never;
+        /** Create */
+        post: operations["create_settlements_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/settlements/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview
+         * @description What a new settlement for the period would contain; nothing is saved.
+         */
+        get: operations["preview_settlements_preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/settlements/match-refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Match Refunds
+         * @description Link incoming transfers equal to a sent settlement's total (also runs after imports).
+         */
+        post: operations["match_refunds_settlements_match_refunds_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/settlements/{settlement_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Settlement */
+        get: operations["get_settlement_settlements__settlement_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete */
+        delete: operations["delete_settlements__settlement_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/settlements/{settlement_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send
+         * @description Freeze the total and lock its allocations (the email itself comes in M11).
+         */
+        post: operations["send_settlements__settlement_id__send_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/settlements/{settlement_id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reopen
+         * @description Back to a draft for corrections (unlocks its allocations); not once it is paid.
+         */
+        post: operations["reopen_settlements__settlement_id__reopen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/settlements/{settlement_id}/refund-candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Refund Candidates */
+        get: operations["refund_candidates_settlements__settlement_id__refund_candidates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/settlements/{settlement_id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Link Payments
+         * @description Link transfers by hand (two transfers, a rounded amount) or mark it paid anyway.
+         */
+        post: operations["link_payments_settlements__settlement_id__payments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -313,6 +466,26 @@ export interface components {
             /** Updated */
             updated: number;
         };
+        /** CandidateOut */
+        CandidateOut: {
+            /** Transaction Id */
+            transaction_id: number;
+            /**
+             * Transaction Date
+             * Format: date
+             */
+            transaction_date: string;
+            /** Counterparty */
+            counterparty: string;
+            /** Title */
+            title: string;
+            /** Amount */
+            amount: string;
+            /** Exact */
+            exact: boolean;
+            /** Suggested */
+            suggested: boolean;
+        };
         /** CategorizeStats */
         CategorizeStats: {
             /**
@@ -353,6 +526,25 @@ export interface components {
             parent: string | null;
             /** Excluded From Settlement */
             excluded_from_settlement: boolean;
+        };
+        /** CategoryTotalOut */
+        CategoryTotalOut: {
+            /** Category */
+            category: string | null;
+            /** Total */
+            total: string;
+            /** Previous Total */
+            previous_total: string;
+        };
+        /** CreateIn */
+        CreateIn: {
+            /** Period Start */
+            period_start?: string | null;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -408,6 +600,40 @@ export interface components {
              */
             warnings: string[];
         };
+        /** LineOut */
+        LineOut: {
+            /** Allocation Id */
+            allocation_id: number;
+            /** Transaction Id */
+            transaction_id: number;
+            /**
+             * Transaction Date
+             * Format: date
+             */
+            transaction_date: string;
+            /** Counterparty */
+            counterparty: string;
+            /** Title */
+            title: string;
+            /** Merchant */
+            merchant: string | null;
+            /** Category */
+            category: string | null;
+            /** Amount */
+            amount: string;
+            /** Late */
+            late: boolean;
+        };
+        /** LinkIn */
+        LinkIn: {
+            /** Transaction Ids */
+            transaction_ids?: number[];
+            /**
+             * Mark Paid
+             * @default false
+             */
+            mark_paid: boolean;
+        };
         /** ManualCategory */
         ManualCategory: {
             /** Category */
@@ -419,6 +645,11 @@ export interface components {
              * @default false
              */
             remember_for_merchant: boolean;
+        };
+        /** MatchResult */
+        MatchResult: {
+            /** Matched */
+            matched: number;
         };
         /**
          * PatchResult
@@ -440,6 +671,20 @@ export interface components {
             /** Suggested Category */
             suggested_category: string | null;
             rule_suggestion?: components["schemas"]["RuleSuggestion"] | null;
+        };
+        /** PaymentOut */
+        PaymentOut: {
+            /** Transaction Id */
+            transaction_id: number;
+            /**
+             * Transaction Date
+             * Format: date
+             */
+            transaction_date: string;
+            /** Amount */
+            amount: string;
+            /** Matched By */
+            matched_by: string;
         };
         /** PreviewOut */
         PreviewOut: {
@@ -587,6 +832,78 @@ export interface components {
             /** Would Change */
             would_change: number;
         };
+        /** SettlementListItem */
+        SettlementListItem: {
+            /** Id */
+            id: number;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /** Status */
+            status: string;
+            /** Total */
+            total: string;
+            /** Sent At */
+            sent_at: string | null;
+            /** Paid At */
+            paid_at: string | null;
+            /** Paid Amount */
+            paid_amount: string;
+        };
+        /** SettlementOut */
+        SettlementOut: {
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Date Basis
+             * @default transaction_date
+             */
+            date_basis: string;
+            /** Total */
+            total: string;
+            /** Previous Id */
+            previous_id: number | null;
+            /** Previous Total */
+            previous_total: string;
+            /** Uncategorized */
+            uncategorized: number;
+            /** Categories */
+            categories: components["schemas"]["CategoryTotalOut"][];
+            /** Lines */
+            lines: components["schemas"]["LineOut"][];
+            /** Id */
+            id: number;
+            /** Status */
+            status: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Sent At */
+            sent_at: string | null;
+            /** Paid At */
+            paid_at: string | null;
+            /** Paid Amount */
+            paid_amount: string;
+            /** Payments */
+            payments: components["schemas"]["PaymentOut"][];
+        };
         /** SplitIn */
         SplitIn: {
             /** Parts */
@@ -603,6 +920,36 @@ export interface components {
              * @default false
              */
             personal: boolean;
+        };
+        /** SummaryOut */
+        SummaryOut: {
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Date Basis
+             * @default transaction_date
+             */
+            date_basis: string;
+            /** Total */
+            total: string;
+            /** Previous Id */
+            previous_id: number | null;
+            /** Previous Total */
+            previous_total: string;
+            /** Uncategorized */
+            uncategorized: number;
+            /** Categories */
+            categories: components["schemas"]["CategoryTotalOut"][];
+            /** Lines */
+            lines: components["schemas"]["LineOut"][];
         };
         /** TransactionOut */
         TransactionOut: {
@@ -1107,6 +1454,299 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BulkResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_settlements_settlements_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettlementListItem"][];
+                };
+            };
+        };
+    };
+    create_settlements_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettlementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_settlements_preview_get: {
+        parameters: {
+            query: {
+                period_end: string;
+                period_start?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SummaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    match_refunds_settlements_match_refunds_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchResult"];
+                };
+            };
+        };
+    };
+    get_settlement_settlements__settlement_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                settlement_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettlementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_settlements__settlement_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                settlement_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_settlements__settlement_id__send_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                settlement_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettlementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reopen_settlements__settlement_id__reopen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                settlement_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettlementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refund_candidates_settlements__settlement_id__refund_candidates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                settlement_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    link_payments_settlements__settlement_id__payments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                settlement_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettlementOut"];
                 };
             };
             /** @description Validation Error */

@@ -112,6 +112,8 @@ def editable(t: Transaction) -> Allocation | None:
     """The single non-manual allocation the automatic layers may change, if any."""
     if len(t.allocations) != 1 or t.allocations[0].source == "manual":
         return None
+    if t.allocations[0].settlement_id is not None:  # locked by a sent settlement
+        return None
     return t.allocations[0]
 
 

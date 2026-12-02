@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from skarbonka.api.imports import ModelDep, SessionDep, ThresholdDep
+from skarbonka.api.transactions import unlocked
 from skarbonka.categorization.rules import RuleSpec
 from skarbonka.db.models import Allocation, AuditLog, Merchant, Rule, Transaction
 from skarbonka.domain.categories import UnknownCategoryError, category_by_path, category_path
@@ -140,6 +141,7 @@ def set_category(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "no such transaction")
     if len(t.allocations) != 1:
         raise HTTPException(status.HTTP_409_CONFLICT, "split transaction: edit its parts")
+    unlocked(t.allocations)
     try:
         category = category_by_path(session, body.category) if body.category else None
     except UnknownCategoryError as exc:

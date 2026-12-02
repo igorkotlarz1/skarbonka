@@ -31,6 +31,7 @@ Currency = String(3)
 
 ALLOCATION_SOURCES = ("import", "rule", "merchant", "ml", "llm", "manual")
 RAW_ROW_STATUSES = ("inserted", "duplicate", "hold_skipped", "quarantined")
+SETTLEMENT_STATUSES = ("draft", "sent", "paid")
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -175,10 +176,23 @@ class Rule(TimestampMixin, Base):
 
 
 class Settlement(TimestampMixin, Base):
+    """A period of household spending the parents refund.
+
+    A draft owns no allocations: its lines are computed live. Sending claims them
+    (`allocations.settlement_id`), freezes the total and locks them against edits.
+    """
+
     __tablename__ = "settlements"
     __table_args__ = (
-        CheckConstraint(_in("status", ("draft", "sent")), name="status"),
+        CheckConstraint(_in("status", SETTLEMENT_STATUSES), name="status"),
         CheckConstraint("period_start <= period_end", name="period"),
+        # At most one draft at a time, so "the day after the previous one" stays well defined.
+        Index(
+            "uq_settlements_one_draft",
+            "status",
+            unique=True,
+            postgresql_where="status = 'draft'",
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -188,6 +202,30 @@ class Settlement(TimestampMixin, Base):
     total: Mapped[Decimal] = mapped_column(Money, default=Decimal("0.00"))
     currency: Mapped[str] = mapped_column(Currency, default="PLN")
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    payments: Mapped[list["SettlementPayment"]] = relationship(
+        back_populates="settlement", cascade="all, delete-orphan", order_by="SettlementPayment.id"
+    )
+
+
+class SettlementPayment(TimestampMixin, Base):
+    """An incoming transfer counted as (part of) the parents' refund for a settlement."""
+
+    __tablename__ = "settlement_payments"
+    __table_args__ = (CheckConstraint(_in("matched_by", ("auto", "manual")), name="matched_by"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    settlement_id: Mapped[int] = mapped_column(
+        ForeignKey("settlements.id", ondelete="CASCADE"), index=True
+    )
+    # One transfer pays one settlement.
+    transaction_id: Mapped[int] = mapped_column(ForeignKey("transactions.id"), unique=True)
+    amount: Mapped[Decimal] = mapped_column(Money)
+    matched_by: Mapped[str] = mapped_column(String(8))
+
+    settlement: Mapped[Settlement] = relationship(back_populates="payments")
+    transaction: Mapped["Transaction"] = relationship()
 
 
 class Allocation(TimestampMixin, Base):

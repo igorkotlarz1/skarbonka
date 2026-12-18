@@ -14,6 +14,9 @@ from skarbonka.api.transactions import atomic, category_paths
 from skarbonka.db.models import Settlement
 from skarbonka.domain import settlements as domain
 from skarbonka.domain.settlements import DATE_BASIS, SettlementError, Summary
+from skarbonka.reports.excel import render_xlsx
+from skarbonka.reports.model import build_report, filename
+from skarbonka.reports.pdf import PdfUnavailableError, render_pdf
 
 router = APIRouter(prefix="/settlements", tags=["settlements"])
 
@@ -288,3 +291,38 @@ def link_payments(
     except ValueError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
     return _out(session, s, domain.refresh(session, s))
+
+
+REPORT_TYPES = {
+    "pdf": ("application/pdf", render_pdf),
+    "xlsx": ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", render_xlsx),
+}
+
+
+@router.get(
+    "/{settlement_id}/report.{kind}",
+    response_class=Response,
+    responses={200: {"content": {media: {} for media, _ in REPORT_TYPES.values()}}},
+)
+def report(settlement_id: int, kind: str, session: SessionDep) -> Response:
+    """The report for the parents: PDF or Excel. A draft reports its live lines."""
+    if kind not in REPORT_TYPES:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "report is pdf or xlsx")
+    s = _get(session, settlement_id)
+    with atomic(session):
+        content = build_report(session, s)
+    media_type, render = REPORT_TYPES[kind]
+    name = filename(s.period_start, s.period_end, kind)
+    try:
+        body = render(content)
+    except PdfUnavailableError as exc:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "PDF needs Pango: sudo apt install libpango-1.0-0 libpangoft2-1.0-0 "
+            "libharfbuzz-subset0 fonts-dejavu-core",
+        ) from exc
+    return Response(
+        body,
+        media_type=media_type,
+        headers={"Content-Disposition": f'attachment; filename="{name}"'},
+    )

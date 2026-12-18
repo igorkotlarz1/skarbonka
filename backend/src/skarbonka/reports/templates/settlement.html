@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Rozliczenie {{ day(r.period_start) }} – {{ day(r.period_end) }}</title>
+<style>
+  @page {
+    size: A4;
+    margin: 16mm 14mm 18mm;
+    @bottom-right { content: "Strona " counter(page) " z " counter(pages); font: 8pt "DejaVu Sans", sans-serif; color: #777; }
+    @bottom-left { content: "Skarbonka · {{ day(r.period_start) }} – {{ day(r.period_end) }}"; font: 8pt "DejaVu Sans", sans-serif; color: #777; }
+  }
+  /* DejaVu has every Polish glyph; the system font package is a documented requirement. */
+  body { font-family: "DejaVu Sans", sans-serif; font-size: 10pt; color: #1d1d1f; }
+  h1 { font-size: 18pt; margin: 0 0 2mm; }
+  h2 { font-size: 12pt; margin: 7mm 0 3mm; }
+  .muted { color: #6b6b70; }
+  .total { margin: 6mm 0 2mm; }
+  .total .label { font-size: 10pt; color: #6b6b70; }
+  .total .value { font-size: 26pt; font-weight: bold; }
+  .compare { font-size: 10pt; }
+  .overview { display: flex; gap: 8mm; align-items: flex-start; margin-top: 4mm; }
+  .overview svg { width: 52mm; height: 52mm; flex: none; }
+  .overview table { flex: 1; width: auto; min-width: 0; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 8.5pt; color: #6b6b70; font-weight: normal;
+       border-bottom: 1px solid #ccc; padding: 1.5mm 1mm; }
+  td { padding: 1.6mm 1mm; border-bottom: 1px solid #eee; vertical-align: top; }
+  tr { page-break-inside: avoid; }
+  .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .swatch { display: inline-block; width: 3mm; height: 3mm; margin-right: 1.5mm; }
+  tfoot td { font-weight: bold; border-top: 1px solid #999; border-bottom: none; }
+  .bars svg { width: 100%; height: auto; }
+  .legend { font-size: 8.5pt; margin-bottom: 2mm; }
+  .list { page-break-before: always; }
+  .late { font-size: 7.5pt; color: #a15c00; margin-left: 1.5mm; }
+</style>
+</head>
+<body>
+  <h1>Rozliczenie zakupów</h1>
+  <div class="muted">
+    {{ day(r.period_start) }} – {{ day(r.period_end) }} · według daty transakcji
+    · {{ r.lines | length }} pozycji{% if r.status == "draft" %} · szkic{% endif %}
+  </div>
+
+  <div class="total">
+    <div class="label">Do zwrotu</div>
+    <div class="value">{{ pln(r.total) }}</div>
+    {% if r.has_previous %}
+    <div class="compare muted">
+      Poprzednie rozliczenie: {{ pln(r.previous_total) }}
+      ({% if r.total >= r.previous_total %}+{% endif %}{{ pln(r.total - r.previous_total) }})
+    </div>
+    {% endif %}
+  </div>
+
+  <h2>Kategorie</h2>
+  <div class="overview">
+    {{ pie | safe }}
+    <table>
+      <thead>
+        <tr><th>Kategoria</th><th class="num">Kwota</th>{% if r.has_previous %}<th class="num">Poprzednio</th>{% endif %}</tr>
+      </thead>
+      <tbody>
+        {% for c in r.categories %}
+        <tr>
+          <td><span class="swatch" style="background: {{ colour(loop.index0) }}"></span>{{ c.name }}</td>
+          <td class="num">{{ pln(c.total) }}</td>
+          {% if r.has_previous %}<td class="num muted">{{ pln(c.previous_total) }}</td>{% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr><td>Suma</td><td class="num">{{ pln(r.total) }}</td>{% if r.has_previous %}<td class="num">{{ pln(r.previous_total) }}</td>{% endif %}</tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <h2>{% if r.has_previous %}Porównanie z poprzednim rozliczeniem{% else %}Kwoty według kategorii{% endif %}</h2>
+  {% if r.has_previous %}
+  <div class="muted legend">
+    <span class="swatch" style="background: #2f6db5"></span>to rozliczenie
+    <span class="swatch" style="background: #c8ccd2; margin-left: 4mm"></span>poprzednie
+  </div>
+  {% endif %}
+  <div class="bars">{{ bars | safe }}</div>
+
+  <section class="list">
+    <h2>Lista zakupów</h2>
+    <table>
+      <thead>
+        <tr><th>Data</th><th>Sklep</th><th>Kategoria</th><th class="num">Kwota</th></tr>
+      </thead>
+      <tbody>
+        {% for line in r.lines %}
+        <tr>
+          <td class="num">{{ day(line.day) }}</td>
+          <td>{{ line.shop }}{% if line.late %}<span class="late">zaksięgowana później</span>{% endif %}</td>
+          <td>{{ line.category }}</td>
+          <td class="num">{{ pln(line.amount) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr><td colspan="3">Suma</td><td class="num">{{ pln(r.total) }}</td></tr>
+      </tfoot>
+    </table>
+  </section>
+</body>
+</html>

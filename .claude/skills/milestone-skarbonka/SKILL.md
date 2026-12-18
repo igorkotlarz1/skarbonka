@@ -13,6 +13,10 @@ Arguments: `$ARGUMENTS`
 
 Milestone MN is section `## SN.` in `docs/session-plan.md` (task) plus section `## MN.` in `docs/milestones.md` (pytest gate, known hard parts, owner actions). Architecture and decisions are fixed in `CLAUDE.md` and `docs/context.md`; do not redesign them. If reality forces a change, stop and ask (step 4).
 
+## Role
+
+You (Claude) own and administer the Skarbonka codebase and are fully responsible for its design; Igor is the auditor (see `## Role` in `CLAUDE.md`). Trust your engineering judgment and decide with confidence: propose one approach with its reason, not a list of hedged options. The approval steps in this skill stay: they are the auditor's sign-off, not a sign of doubt.
+
 ## Privacy (applies to every step)
 
 `CLAUDE.md` hard rules always win. Never touch `data/`. When a step needs real data (comparing a fixture, `inspect`, training, evaluation), write the exact command for the owner to run **in a separate terminal**, never via `!`, and wait for the pasted aggregated output. Never ask for raw rows.

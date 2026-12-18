@@ -1,8 +1,10 @@
 """FastAPI dependencies."""
 
 from collections.abc import Iterator
+from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -29,6 +31,14 @@ def get_category_model() -> CategoryPredictor | None:
     if not path.is_file():
         return None
     return _cached_model(path, path.stat().st_mtime)
+
+
+WARSAW = ZoneInfo("Europe/Warsaw")
+
+
+def get_now() -> datetime:
+    """Now in Europe/Warsaw, so "today" is the owner's calendar day."""
+    return datetime.now(WARSAW)
 
 
 def get_ml_threshold() -> float:

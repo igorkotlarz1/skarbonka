@@ -4,6 +4,7 @@ import { createRootRoute, createRoute, createRouter, redirect } from '@tanstack/
 
 import { Layout } from '@/components/layout'
 import { ReviewPage } from '@/pages/review'
+import { SettlementPage, SettlementsPage } from '@/pages/settlements'
 import { parseTransactionSearch } from '@/pages/transaction-search'
 import { TransactionsPage } from '@/pages/transactions'
 
@@ -30,8 +31,29 @@ const reviewRoute = createRoute({
   component: ReviewPage,
 })
 
+const settlementsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/rozliczenia',
+  component: SettlementsPage,
+})
+
+const settlementRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/rozliczenia/$id',
+  component: function SettlementRoute() {
+    const { id } = settlementRoute.useParams()
+    return <SettlementPage key={id} id={Number(id)} />
+  },
+})
+
 export const router = createRouter({
-  routeTree: rootRoute.addChildren([indexRoute, transactionsRoute, reviewRoute]),
+  routeTree: rootRoute.addChildren([
+    indexRoute,
+    transactionsRoute,
+    reviewRoute,
+    settlementsRoute,
+    settlementRoute,
+  ]),
 })
 
 declare module '@tanstack/react-router' {

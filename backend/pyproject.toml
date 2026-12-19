@@ -7,12 +7,15 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "alembic>=1.20.1",
     "fastapi>=0.165.0",
+    "jinja2>=3.1.6",
     "psycopg[binary]>=3.3.9",
     "pydantic-settings>=2.16.3",
     "python-multipart>=0.0.34",
     "scikit-learn>=1.9.1",
     "sqlalchemy>=2.0",
     "uvicorn[standard]>=0.54.0",
+    "weasyprint>=70.0",
+    "xlsxwriter>=3.3.6",
 ]
 
 [project.optional-dependencies]
@@ -65,7 +68,9 @@ warn_required_dynamic_aliases = true
 dev = [
     "httpx>=0.28.1",
     "mypy>=2.4.1",
+    "openpyxl>=3.1.5",
     "pre-commit>=4.7.0",
+    "pypdf>=7.4.1",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
@@ -79,5 +84,5 @@ url = "https://download.pytorch.org/whl/cpu"
 explicit = true
 
 [[tool.mypy.overrides]]
-module = ["sklearn.*", "joblib", "sentence_transformers"]
+module = ["sklearn.*", "joblib", "sentence_transformers", "weasyprint", "xlsxwriter", "xlsxwriter.*", "openpyxl", "openpyxl.*"]
 ignore_missing_imports = true

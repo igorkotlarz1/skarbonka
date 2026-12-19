@@ -1150,6 +1150,55 @@
      }
     }
    }
+  },
+  "/settlements/{settlement_id}/report.{kind}": {
+   "get": {
+    "tags": [
+     "settlements"
+    ],
+    "summary": "Report",
+    "description": "The report for the parents: PDF or Excel. A draft reports its live lines.",
+    "operationId": "report_settlements__settlement_id__report__kind__get",
+    "parameters": [
+     {
+      "name": "settlement_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Settlement Id"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Kind"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/pdf": {},
+       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {}
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {

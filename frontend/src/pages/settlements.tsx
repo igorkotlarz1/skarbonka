@@ -1,7 +1,14 @@
 // Settlements (M9): a preview for a period, drafts, "sent" (locks the transactions) and
 // the parents' refund transfer.
 import { Link, useNavigate } from '@tanstack/react-router'
-import { ArrowLeftIcon, LockIcon, SendIcon, Trash2Icon, Undo2Icon } from 'lucide-react'
+import {
+  ArrowLeftIcon,
+  FileDownIcon,
+  LockIcon,
+  SendIcon,
+  Trash2Icon,
+  Undo2Icon,
+} from 'lucide-react'
 import { useState } from 'react'
 
 import type { SettlementSummary } from '@/api/client'
@@ -378,7 +385,18 @@ export function SettlementPage({ id }: { id: number }) {
                 <LockIcon className="size-3.5" /> zablokowane
               </span>
             )}
-            <div className="ml-auto flex gap-2">
+            <div className="ml-auto flex flex-wrap gap-2">
+              {/* Plain links: the browser downloads the file under the server's filename. */}
+              <Button variant="outline" asChild>
+                <a href={`/settlements/${id}/report.pdf`} download>
+                  <FileDownIcon /> PDF
+                </a>
+              </Button>
+              <Button variant="outline" asChild>
+                <a href={`/settlements/${id}/report.xlsx`} download>
+                  <FileDownIcon /> Excel
+                </a>
+              </Button>
               {s.status === 'draft' && (
                 <>
                   <Button

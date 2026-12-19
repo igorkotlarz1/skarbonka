@@ -279,3 +279,4 @@ Appended by `/milestone-skarbonka` when a hard part is likely to bite again. One
 
 - 2026-12-18 M10: WeasyPrint needs system libraries: `sudo apt install libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-dejavu-core`. Without them only the PDF endpoint fails (503 with this command); without DejaVu the Polish letters fall back to another font. The API Dockerfile (M14) must install the same packages.
 - 2026-12-18 M10: never commit a generated report: CI's bank-files-guard rejects any .pdf/.xlsx outside `backend/tests/fixtures/`.
+- 2026-12-19 M11: Gmail refresh tokens expire after 7 days while the OAuth app is in "Testing"; the button then returns 409 "not authorized". Rerun `uv run skarbonka gmail-auth`, or publish the app to "In production" (see `docs/gmail.md`). Changing the Google password also revokes the token.

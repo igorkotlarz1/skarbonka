@@ -428,6 +428,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/settlements/{settlement_id}/gmail-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Gmail Draft
+         * @description A Gmail draft to the parents with the PDF and Excel. Never sends anything.
+         *
+         *     Only for a sent (frozen) settlement, so the attachments match what is owed.
+         */
+        post: operations["gmail_draft_settlements__settlement_id__gmail_draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -923,6 +945,10 @@ export interface components {
             paid_amount: string;
             /** Payments */
             payments: components["schemas"]["PaymentOut"][];
+            /** Gmail Draft Id */
+            gmail_draft_id: string | null;
+            /** Drafted At */
+            drafted_at: string | null;
         };
         /** SplitIn */
         SplitIn: {
@@ -1800,6 +1826,37 @@ export interface operations {
                 content: {
                     "application/pdf": unknown;
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    gmail_draft_settlements__settlement_id__gmail_draft_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                settlement_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettlementOut"];
                 };
             };
             /** @description Validation Error */

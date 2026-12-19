@@ -203,6 +203,9 @@ class Settlement(TimestampMixin, Base):
     currency: Mapped[str] = mapped_column(Currency, default="PLN")
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # The last Gmail draft made for it (M11); the owner sends it from Gmail.
+    gmail_draft_id: Mapped[str | None] = mapped_column(String(64))
+    drafted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     payments: Mapped[list["SettlementPayment"]] = relationship(
         back_populates="settlement", cascade="all, delete-orphan", order_by="SettlementPayment.id"

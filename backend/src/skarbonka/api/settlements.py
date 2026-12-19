@@ -8,13 +8,15 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from skarbonka.api.deps import get_now
+from skarbonka.api.deps import get_gmail, get_mail_config, get_now
 from skarbonka.api.imports import SessionDep
 from skarbonka.api.transactions import atomic, category_paths
 from skarbonka.db.models import Settlement
 from skarbonka.domain import settlements as domain
 from skarbonka.domain.settlements import DATE_BASIS, SettlementError, Summary
 from skarbonka.reports.excel import render_xlsx
+from skarbonka.reports.gmail import GmailDrafts, MailConfig
+from skarbonka.reports.mail import build_message
 from skarbonka.reports.model import build_report, filename
 from skarbonka.reports.pdf import PdfUnavailableError, render_pdf
 
@@ -68,6 +70,8 @@ class SettlementOut(SummaryOut):
     paid_at: datetime | None
     paid_amount: Decimal
     payments: list[PaymentOut]
+    gmail_draft_id: str | None
+    drafted_at: datetime | None
 
 
 class SettlementListItem(BaseModel):
@@ -153,6 +157,8 @@ def _out(session: SessionDep, s: Settlement, summary: Summary) -> SettlementOut:
         sent_at=s.sent_at,
         paid_at=s.paid_at,
         paid_amount=_paid(s),
+        gmail_draft_id=s.gmail_draft_id,
+        drafted_at=s.drafted_at,
         payments=[
             PaymentOut(
                 transaction_id=p.transaction_id,
@@ -316,13 +322,50 @@ def report(settlement_id: int, kind: str, session: SessionDep) -> Response:
     try:
         body = render(content)
     except PdfUnavailableError as exc:
-        raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE,
-            "PDF needs Pango: sudo apt install libpango-1.0-0 libpangoft2-1.0-0 "
-            "libharfbuzz-subset0 fonts-dejavu-core",
-        ) from exc
+        raise _no_pango() from exc
     return Response(
         body,
         media_type=media_type,
         headers={"Content-Disposition": f'attachment; filename="{name}"'},
     )
+
+
+def _no_pango() -> HTTPException:
+    return HTTPException(
+        status.HTTP_503_SERVICE_UNAVAILABLE,
+        "PDF needs Pango: sudo apt install libpango-1.0-0 libpangoft2-1.0-0 "
+        "libharfbuzz-subset0 fonts-dejavu-core",
+    )
+
+
+@router.post("/{settlement_id}/gmail-draft")
+def gmail_draft(
+    settlement_id: int,
+    session: SessionDep,
+    now: NowDep,
+    mail: Annotated[MailConfig, Depends(get_mail_config)],
+    gmail: Annotated[GmailDrafts, Depends(get_gmail)],
+) -> SettlementOut:
+    """A Gmail draft to the parents with the PDF and Excel. Never sends anything.
+
+    Only for a sent (frozen) settlement, so the attachments match what is owed.
+    """
+    s = _get(session, settlement_id)
+    if s.status == "draft":
+        raise HTTPException(status.HTTP_409_CONFLICT, "mark the settlement as sent first")
+    if not mail.to:
+        raise HTTPException(status.HTTP_409_CONFLICT, "set SKARBONKA_EMAIL_TO in .env")
+    with atomic(session):
+        content = build_report(session, s)
+    try:
+        message = build_message(
+            content, mail.to, mail.template, render_pdf(content), render_xlsx(content)
+        )
+    except PdfUnavailableError as exc:
+        raise _no_pango() from exc
+    draft_id = gmail.create_draft(message)
+    with atomic(session):
+        s.gmail_draft_id = draft_id
+        s.drafted_at = now
+        summary = domain.refresh(session, s)
+    return _out(session, s, summary)

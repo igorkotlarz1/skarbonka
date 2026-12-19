@@ -176,6 +176,21 @@ def evaluate_command(backends: Sequence[Backend], synthetic: bool, threshold: fl
     return 0
 
 
+def gmail_auth_command() -> int:
+    """One-time Google sign-in; the token is saved outside the repo (see docs/gmail.md)."""
+    from skarbonka.config import Settings
+    from skarbonka.reports.gmail import CLIENT_FILE, authorize
+
+    folder = Settings().gmail_dir
+    try:
+        authorize(folder)
+    except FileNotFoundError:
+        print(f"Missing {folder / CLIENT_FILE}. Follow docs/gmail.md first.")
+        return 1
+    print("Gmail authorized. Drafts can now be created from the settlement page.")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="skarbonka")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -199,7 +214,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             cmd.add_argument("--models-dir", type=Path, default=None)
         else:
             cmd.add_argument("--backends", nargs="+", choices=BACKENDS, default=["tfidf"])
+    commands.add_parser("gmail-auth", help="sign in to Gmail once (drafts only, never sends)")
     args = parser.parse_args(argv)
+    if args.command == "gmail-auth":
+        return gmail_auth_command()
     if args.command == "train":
         return train_command(args.backend, args.synthetic, args.models_dir, args.threshold)
     if args.command == "evaluate":

@@ -1,0 +1,10 @@
+Temat: Zakupy {{ period }}
+
+Cześć!
+
+W załączniku rozliczenie zakupów za {{ period }}: {{ items }}, do zwrotu {{ total }}.
+{%- if previous %} Poprzednio było {{ previous }}.{% endif %}
+
+PDF jest do przejrzenia na telefonie, a Excel ma ten sam układ co zeszyt.
+
+Dzięki!

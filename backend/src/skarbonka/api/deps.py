@@ -6,11 +6,19 @@ from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from fastapi import HTTPException, status
 from sqlalchemy.orm import Session, sessionmaker
 
 from skarbonka.categorization.classifier import MODEL_FILE, CategoryModel, CategoryPredictor
 from skarbonka.config import get_settings
 from skarbonka.db.session import make_engine, make_session_factory
+from skarbonka.reports.gmail import (
+    GmailDrafts,
+    GmailNotAuthorizedError,
+    MailConfig,
+    client_from_folder,
+)
+from skarbonka.reports.mail import default_template
 
 
 @lru_cache
@@ -49,3 +57,20 @@ def get_session() -> Iterator[Session]:
     """One session per request; the endpoint decides when to commit."""
     with session_factory()() as session:
         yield session
+
+
+def get_mail_config() -> MailConfig:
+    """Recipients from SKARBONKA_EMAIL_TO; the owner's template file or the default one."""
+    settings = get_settings()
+    path = settings.email_template
+    template = path.read_text("utf-8") if path else default_template()
+    return MailConfig(to=settings.recipients, template=template)
+
+
+def get_gmail() -> GmailDrafts:
+    try:
+        return client_from_folder(get_settings().gmail_dir)
+    except GmailNotAuthorizedError as exc:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Gmail is not authorized: run `uv run skarbonka gmail-auth`"
+        ) from exc

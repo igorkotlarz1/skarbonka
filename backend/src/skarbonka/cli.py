@@ -176,6 +176,22 @@ def evaluate_command(backends: Sequence[Backend], synthetic: bool, threshold: fl
     return 0
 
 
+def gmail_auth_command(console: bool) -> int:
+    """Run the Gmail consent flow once and store the token where the drafts endpoint reads it."""
+    from skarbonka.config import get_settings
+    from skarbonka.mail.gmail import GmailApiError, GmailAuthError, load_gmail_config
+    from skarbonka.mail.oauth import authorize
+
+    config = load_gmail_config(get_settings())
+    try:
+        authorize(config, console=console)
+    except (GmailAuthError, GmailApiError) as exc:  # both messages are Polish and carry no secrets
+        print(exc, file=sys.stderr)
+        return 1
+    print(f"Gmail: autoryzacja zapisana w {config.token_path}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="skarbonka")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -187,6 +203,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         "seed", help="load categories, merchants and rules from categories.toml"
     )
     seed_cmd.add_argument("--file", type=Path, default=None, help="another TOML file")
+    auth_cmd = commands.add_parser(
+        "gmail-auth", help="authorize Gmail drafts in a browser and store the token"
+    )
+    auth_cmd.add_argument(
+        "--console", action="store_true", help="no local server: paste the redirect address"
+    )
     for name, help_text in (
         ("train", "train the category classifier and save it to models/ (prints metrics)"),
         ("evaluate", "compare classifier backends on a merchant-grouped split (no saving)"),
@@ -208,6 +230,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return inspect(args.files)
     if args.command == "seed":
         return seed_command(args.file)
+    if args.command == "gmail-auth":
+        return gmail_auth_command(args.console)
     return 2  # pragma: no cover - argparse rejects unknown commands
 
 

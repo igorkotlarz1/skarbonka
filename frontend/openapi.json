@@ -1199,6 +1199,49 @@
      }
     }
    }
+  },
+  "/settlements/{settlement_id}/gmail-draft": {
+   "post": {
+    "tags": [
+     "settlements"
+    ],
+    "summary": "Gmail Draft",
+    "description": "Put the settlement mail, PDF and Excel attached, in the owner's Gmail as a draft.\n\nNothing is sent: the owner reads the draft and sends it themselves. Only a sent\nsettlement has a mail, because its total is frozen.",
+    "operationId": "gmail_draft_settlements__settlement_id__gmail_draft_post",
+    "parameters": [
+     {
+      "name": "settlement_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Settlement Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GmailDraftOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
@@ -1547,6 +1590,24 @@
      "period_end"
     ],
     "title": "CreateIn"
+   },
+   "GmailDraftOut": {
+    "properties": {
+     "draft_id": {
+      "type": "string",
+      "title": "Draft Id"
+     },
+     "url": {
+      "type": "string",
+      "title": "Url"
+     }
+    },
+    "type": "object",
+    "required": [
+     "draft_id",
+     "url"
+    ],
+    "title": "GmailDraftOut"
    },
    "HTTPValidationError": {
     "properties": {

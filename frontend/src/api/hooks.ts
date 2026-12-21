@@ -8,6 +8,7 @@ import {
   type BulkChange,
   type BulkResult,
   type Category,
+  type GmailDraft,
   type LinkPayments,
   type PatchResult,
   type RefundCandidate,
@@ -155,4 +156,10 @@ export const useDeleteSettlement = () =>
 export const useLinkPayments = () =>
   useSettlementMutation(({ id, body }: { id: number; body: LinkPayments }) =>
     api.post<Settlement>(`/settlements/${id}/payments`, body),
+  )
+
+// Creates a draft in the owner's Gmail and nothing else: the owner sends the mail themselves.
+export const useCreateGmailDraft = () =>
+  useSettlementMutation((id: number) =>
+    api.post<GmailDraft>(`/settlements/${id}/gmail-draft`, {}),
   )

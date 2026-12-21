@@ -6,11 +6,13 @@ from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import httpx
 from sqlalchemy.orm import Session, sessionmaker
 
 from skarbonka.categorization.classifier import MODEL_FILE, CategoryModel, CategoryPredictor
 from skarbonka.config import get_settings
 from skarbonka.db.session import make_engine, make_session_factory
+from skarbonka.mail.gmail import GmailConfig, load_gmail_config
 
 
 @lru_cache
@@ -43,6 +45,16 @@ def get_now() -> datetime:
 
 def get_ml_threshold() -> float:
     return get_settings().ml_threshold
+
+
+def get_gmail_config() -> GmailConfig:
+    """The parents' addresses and where the Gmail credentials are; tests override it."""
+    return load_gmail_config(get_settings())
+
+
+def get_gmail_transport() -> httpx.BaseTransport | None:
+    """None talks to the real Gmail; tests override it with a mock transport."""
+    return None
 
 
 def get_session() -> Iterator[Session]:

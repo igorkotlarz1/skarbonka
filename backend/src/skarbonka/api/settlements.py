@@ -1,19 +1,22 @@
-"""`/settlements`: preview, drafts, sending, the parents' refund (M9)."""
+"""`/settlements`: preview, sending, the parents' refund (M9) and the Gmail draft (M11)."""
 
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated
 
+import httpx
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from skarbonka.api.deps import get_now
+from skarbonka.api.deps import get_gmail_config, get_gmail_transport, get_now
 from skarbonka.api.imports import SessionDep
 from skarbonka.api.transactions import atomic, category_paths
 from skarbonka.db.models import Settlement
 from skarbonka.domain import settlements as domain
 from skarbonka.domain.settlements import DATE_BASIS, SettlementError, Summary
+from skarbonka.mail.gmail import GmailApiError, GmailAuthError, GmailConfig, create_draft
+from skarbonka.mail.message import settlement_message
 from skarbonka.reports.excel import render_xlsx
 from skarbonka.reports.model import build_report, filename
 from skarbonka.reports.pdf import PdfUnavailableError, render_pdf
@@ -21,6 +24,8 @@ from skarbonka.reports.pdf import PdfUnavailableError, render_pdf
 router = APIRouter(prefix="/settlements", tags=["settlements"])
 
 NowDep = Annotated[datetime, Depends(get_now)]
+GmailConfigDep = Annotated[GmailConfig, Depends(get_gmail_config)]
+GmailTransportDep = Annotated[httpx.BaseTransport | None, Depends(get_gmail_transport)]
 
 
 class LineOut(BaseModel):
@@ -103,6 +108,11 @@ class LinkIn(BaseModel):
 
 class MatchResult(BaseModel):
     matched: int
+
+
+class GmailDraftOut(BaseModel):
+    draft_id: str
+    url: str  # opens the draft in Gmail
 
 
 def _summary_fields(session: SessionDep, summary: Summary) -> dict[str, object]:
@@ -299,6 +309,15 @@ REPORT_TYPES = {
 }
 
 
+def _pdf_unavailable(exc: PdfUnavailableError) -> HTTPException:
+    """503 naming the system packages the server lacks; the Excel report keeps working."""
+    return HTTPException(
+        status.HTTP_503_SERVICE_UNAVAILABLE,
+        "PDF needs Pango: sudo apt install libpango-1.0-0 libpangoft2-1.0-0 "
+        "libharfbuzz-subset0 fonts-dejavu-core",
+    )
+
+
 @router.get(
     "/{settlement_id}/report.{kind}",
     response_class=Response,
@@ -316,13 +335,46 @@ def report(settlement_id: int, kind: str, session: SessionDep) -> Response:
     try:
         body = render(content)
     except PdfUnavailableError as exc:
-        raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE,
-            "PDF needs Pango: sudo apt install libpango-1.0-0 libpangoft2-1.0-0 "
-            "libharfbuzz-subset0 fonts-dejavu-core",
-        ) from exc
+        raise _pdf_unavailable(exc) from exc
     return Response(
         body,
         media_type=media_type,
         headers={"Content-Disposition": f'attachment; filename="{name}"'},
     )
+
+
+@router.post("/{settlement_id}/gmail-draft")
+def gmail_draft(
+    settlement_id: int,
+    session: SessionDep,
+    config: GmailConfigDep,
+    transport: GmailTransportDep,
+) -> GmailDraftOut:
+    """Put the settlement mail, PDF and Excel attached, in the owner's Gmail as a draft.
+
+    Nothing is sent: the owner reads the draft and sends it themselves. Only a sent
+    settlement has a mail, because its total is frozen.
+    """
+    s = _get(session, settlement_id)
+    if s.status != "sent":
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "Szkic maila można utworzyć tylko dla rozliczenia oznaczonego jako wysłane",
+        )
+    if not config.recipients:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Brak adresatów: ustaw SKARBONKA_GMAIL_RECIPIENTS w .env"
+        )
+    with atomic(session):
+        content = build_report(session, s)
+    try:
+        message = settlement_message(content, config.recipients)
+    except PdfUnavailableError as exc:
+        raise _pdf_unavailable(exc) from exc
+    try:
+        draft = create_draft(config, message, transport=transport)
+    except GmailAuthError as exc:  # the message says which command to run
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+    except GmailApiError as exc:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(exc)) from exc
+    return GmailDraftOut(draft_id=draft.id, url=draft.url)

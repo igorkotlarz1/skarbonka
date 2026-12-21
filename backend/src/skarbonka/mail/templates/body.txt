@@ -1,0 +1,8 @@
+Cześć,
+
+W załączeniu rozliczenie za okres {{ day(r.period_start) }} – {{ day(r.period_end) }}.
+Do zwrotu: {{ pln(r.total) }}.
+
+Podsumowanie jest w PDF-ie, a lista wszystkich zakupów w arkuszu Excel.
+
+Pozdrawiam

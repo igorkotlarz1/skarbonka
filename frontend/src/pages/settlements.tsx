@@ -5,6 +5,7 @@ import {
   ArrowLeftIcon,
   FileDownIcon,
   LockIcon,
+  MailPlusIcon,
   SendIcon,
   Trash2Icon,
   Undo2Icon,
@@ -13,6 +14,7 @@ import { useState } from 'react'
 
 import type { SettlementSummary } from '@/api/client'
 import {
+  useCreateGmailDraft,
   useCreateSettlement,
   useDeleteSettlement,
   useLinkPayments,
@@ -357,9 +359,10 @@ export function SettlementPage({ id }: { id: number }) {
   const send = useSendSettlement()
   const reopen = useReopenSettlement()
   const remove = useDeleteSettlement()
+  const gmail = useCreateGmailDraft()
   const navigate = useNavigate()
   const s = settlement.data
-  const busy = send.isPending || reopen.isPending || remove.isPending
+  const busy = send.isPending || reopen.isPending || remove.isPending || gmail.isPending
 
   return (
     <div className="space-y-6">
@@ -369,7 +372,9 @@ export function SettlementPage({ id }: { id: number }) {
       >
         <ArrowLeftIcon className="size-4" /> Rozliczenia
       </Link>
-      <ErrorLine error={settlement.error ?? send.error ?? reopen.error ?? remove.error} />
+      <ErrorLine
+        error={settlement.error ?? send.error ?? reopen.error ?? remove.error ?? gmail.error}
+      />
       {s && (
         <>
           <div className="flex flex-wrap items-center gap-3">
@@ -417,12 +422,30 @@ export function SettlementPage({ id }: { id: number }) {
                 </>
               )}
               {s.status === 'sent' && (
-                <Button variant="outline" disabled={busy} onClick={() => reopen.mutate(id)}>
-                  <Undo2Icon /> Cofnij do szkicu
-                </Button>
+                <>
+                  <Button disabled={busy} onClick={() => gmail.mutate(id)}>
+                    <MailPlusIcon /> {gmail.isPending ? 'Tworzę szkic…' : 'Utwórz szkic w Gmailu'}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => reopen.mutate(id, { onSuccess: () => gmail.reset() })}
+                  >
+                    <Undo2Icon /> Cofnij do szkicu
+                  </Button>
+                </>
               )}
             </div>
           </div>
+          {gmail.data && (
+            // Only a draft: Skarbonka never sends the mail, so the text never says it was sent.
+            <p className="rounded-md border border-emerald-600/40 p-3 text-sm text-emerald-600 dark:text-emerald-400">
+              Szkic czeka w Gmailu — otwórz go i wyślij sam.{' '}
+              <a href={gmail.data.url} target="_blank" rel="noreferrer" className="underline">
+                Otwórz szkic
+              </a>
+            </p>
+          )}
           {s.status === 'draft' && (
             <p className="text-sm text-muted-foreground">
               Szkic przelicza się na bieżąco. Po oznaczeniu jako wysłane suma się zamraża, a jego

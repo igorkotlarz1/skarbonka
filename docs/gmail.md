@@ -1,6 +1,8 @@
 # Gmail draft setup (M11)
 
-Skarbonka creates a **draft** in your Gmail with the settlement PDF and Excel attached. It never sends anything: you open the draft in Gmail, check it and press Send yourself. The app asks only for the `gmail.compose` scope (create drafts), so it cannot read your mailbox.
+Skarbonka creates a **draft** in your Gmail with the settlement PDF and Excel attached. It never sends anything: you open the draft in Gmail, check it and press Send yourself.
+
+The app asks for one scope, `gmail.compose`. Skarbonka's code uses it for a single call, creating the draft; it never calls Gmail's send. The scope itself is broader: whoever holds it can create, read, update and delete drafts **and send mail**. (It does not allow reading your mailbox.) So the token file is as sensitive as a password: anyone with a copy can send mail from your account until you revoke access.
 
 One-time setup takes about 10 minutes.
 
@@ -40,13 +42,24 @@ The template's first line is `Temat: ...`, then a blank line, then the body. Ava
 cd backend && uv run skarbonka gmail-auth
 ```
 
-A browser opens (or the terminal prints a link: open it in your Windows browser). Choose your account and allow "create drafts". Google redirects to `http://localhost:<port>`; WSL2 forwards localhost to WSL by default. If the page cannot connect, check that `%UserProfile%\.wslconfig` does not set `localhostForwarding=false`.
+A browser opens (or the terminal prints a link: open it in your Windows browser). Choose your account and allow the access (the scope covers drafts and sending, as described at the top of this page). Google redirects to `http://localhost:<port>`; WSL2 forwards localhost to WSL by default. If the page cannot connect, check that `%UserProfile%\.wslconfig` does not set `localhostForwarding=false`.
 
-The token is saved to `~/.config/skarbonka/gmail-token.json` with mode 0600. It is never logged and the app refuses a Gmail folder inside the repository (`SKARBONKA_GMAIL_DIR` changes the folder).
+The token is saved to `~/.config/skarbonka/gmail-token.json` with mode 0600. It is written in one step (a private temporary file renamed over the old one), so a crash never leaves a half-written token behind. It is never logged and the app refuses a Gmail folder inside the repository (`SKARBONKA_GMAIL_DIR` changes the folder).
 
 ## 4. Use it
 
 Mark a settlement as sent, then click **Szkic w Gmailu** on its page. The draft appears under Drafts in Gmail.
+
+When the call fails, the page shows one of these answers:
+
+| Answer | What it means | What to do |
+|---|---|---|
+| 409, "Gmail is not authorized: run `uv run skarbonka gmail-auth`" | There is no token, it has expired (see the 7-day note below) or Google rejected it | Run `uv run skarbonka gmail-auth` and click again |
+| 502, "Gmail answered HTTP 500" (or another code) | Google answered with an error | Try again later; if it stays, check that the Gmail API is still enabled in the project |
+| 502, "No connection to Gmail" | The server could not reach Google | Check the server's internet connection and click again |
+| 502, "Gmail returned an unreadable answer" | Google answered, but not with a draft the app can read | Try again later |
+
+A failed call leaves the settlement unchanged, so clicking again is safe. After "No connection to Gmail", look at Drafts in Gmail first: the request may have arrived before the connection dropped. The answer never includes Google's own error text, because that text can echo the token.
 
 ## The 7-day token in "Testing" mode
 
@@ -57,3 +70,5 @@ To avoid that, set **Audience → Publishing status → In production**. For an 
 ## Revoking access
 
 <https://myaccount.google.com/permissions> → Skarbonka → Remove access, then delete `~/.config/skarbonka/gmail-token.json`.
+
+Do the same at once if the token file ever leaks (a copied backup, a lost laptop). Because the scope allows sending mail, whoever holds a copy can send mail from your account. Remove access first: the leaked copy then can no longer renew itself. Then run `gmail-auth` again for a fresh token.

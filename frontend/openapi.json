@@ -1206,7 +1206,7 @@
      "settlements"
     ],
     "summary": "Gmail Draft",
-    "description": "A Gmail draft to the parents with the PDF and Excel. Never sends anything.\n\nOnly for a sent (frozen) settlement, so the attachments match what is owed.",
+    "description": "A Gmail draft to the parents with the PDF and Excel. Never sends anything.\n\nOnly for a sent (frozen) settlement, so the attachments match what is owed.\n409 when Gmail is not authorized, 502 when Gmail fails or cannot be reached.",
     "operationId": "gmail_draft_settlements__settlement_id__gmail_draft_post",
     "parameters": [
      {

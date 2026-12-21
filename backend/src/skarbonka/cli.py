@@ -214,7 +214,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             cmd.add_argument("--models-dir", type=Path, default=None)
         else:
             cmd.add_argument("--backends", nargs="+", choices=BACKENDS, default=["tfidf"])
-    commands.add_parser("gmail-auth", help="sign in to Gmail once (drafts only, never sends)")
+    commands.add_parser(
+        "gmail-auth", help="sign in to Gmail once (Skarbonka only creates drafts, never sends)"
+    )
     args = parser.parse_args(argv)
     if args.command == "gmail-auth":
         return gmail_auth_command()

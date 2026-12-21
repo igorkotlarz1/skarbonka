@@ -15,7 +15,13 @@ from skarbonka.db.models import Settlement
 from skarbonka.domain import settlements as domain
 from skarbonka.domain.settlements import DATE_BASIS, SettlementError, Summary
 from skarbonka.reports.excel import render_xlsx
-from skarbonka.reports.gmail import GmailDrafts, MailConfig
+from skarbonka.reports.gmail import (
+    NOT_AUTHORIZED_MESSAGE,
+    GmailApiError,
+    GmailDrafts,
+    GmailNotAuthorizedError,
+    MailConfig,
+)
 from skarbonka.reports.mail import build_message
 from skarbonka.reports.model import build_report, filename
 from skarbonka.reports.pdf import PdfUnavailableError, render_pdf
@@ -349,6 +355,7 @@ def gmail_draft(
     """A Gmail draft to the parents with the PDF and Excel. Never sends anything.
 
     Only for a sent (frozen) settlement, so the attachments match what is owed.
+    409 when Gmail is not authorized, 502 when Gmail fails or cannot be reached.
     """
     s = _get(session, settlement_id)
     if s.status == "draft":
@@ -363,7 +370,13 @@ def gmail_draft(
         )
     except PdfUnavailableError as exc:
         raise _no_pango() from exc
-    draft_id = gmail.create_draft(message)
+    try:
+        draft_id = gmail.create_draft(message)
+    except GmailNotAuthorizedError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, NOT_AUTHORIZED_MESSAGE) from exc
+    except GmailApiError as exc:
+        # Only our own text goes out (a status code or "no connection"), never Google's.
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(exc)) from exc
     with atomic(session):
         s.gmail_draft_id = draft_id
         s.drafted_at = now

@@ -13,6 +13,7 @@ from skarbonka.categorization.classifier import MODEL_FILE, CategoryModel, Categ
 from skarbonka.config import get_settings
 from skarbonka.db.session import make_engine, make_session_factory
 from skarbonka.reports.gmail import (
+    NOT_AUTHORIZED_MESSAGE,
     GmailDrafts,
     GmailNotAuthorizedError,
     MailConfig,
@@ -71,6 +72,4 @@ def get_gmail() -> GmailDrafts:
     try:
         return client_from_folder(get_settings().gmail_dir)
     except GmailNotAuthorizedError as exc:
-        raise HTTPException(
-            status.HTTP_409_CONFLICT, "Gmail is not authorized: run `uv run skarbonka gmail-auth`"
-        ) from exc
+        raise HTTPException(status.HTTP_409_CONFLICT, NOT_AUTHORIZED_MESSAGE) from exc

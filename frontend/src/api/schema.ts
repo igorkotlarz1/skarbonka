@@ -442,6 +442,7 @@ export interface paths {
          * @description A Gmail draft to the parents with the PDF and Excel. Never sends anything.
          *
          *     Only for a sent (frozen) settlement, so the attachments match what is owed.
+         *     409 when Gmail is not authorized, 502 when Gmail fails or cannot be reached.
          */
         post: operations["gmail_draft_settlements__settlement_id__gmail_draft_post"];
         delete?: never;

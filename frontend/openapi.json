@@ -1199,6 +1199,49 @@
      }
     }
    }
+  },
+  "/settlements/{settlement_id}/gmail-draft": {
+   "post": {
+    "tags": [
+     "settlements"
+    ],
+    "summary": "Gmail Draft",
+    "description": "A Gmail draft to the parents with the PDF and Excel. Never sends anything.\n\nOnly for a sent (frozen) settlement, so the attachments match what is owed.",
+    "operationId": "gmail_draft_settlements__settlement_id__gmail_draft_post",
+    "parameters": [
+     {
+      "name": "settlement_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Settlement Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SettlementOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
@@ -2536,6 +2579,29 @@
       },
       "type": "array",
       "title": "Payments"
+     },
+     "gmail_draft_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gmail Draft Id"
+     },
+     "drafted_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Drafted At"
      }
     },
     "type": "object",
@@ -2554,7 +2620,9 @@
      "sent_at",
      "paid_at",
      "paid_amount",
-     "payments"
+     "payments",
+     "gmail_draft_id",
+     "drafted_at"
     ],
     "title": "SettlementOut"
    },

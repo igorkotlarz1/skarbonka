@@ -5,6 +5,7 @@ import {
   ArrowLeftIcon,
   FileDownIcon,
   LockIcon,
+  MailIcon,
   SendIcon,
   Trash2Icon,
   Undo2Icon,
@@ -15,6 +16,7 @@ import type { SettlementSummary } from '@/api/client'
 import {
   useCreateSettlement,
   useDeleteSettlement,
+  useGmailDraft,
   useLinkPayments,
   useRefundCandidates,
   useReopenSettlement,
@@ -357,9 +359,10 @@ export function SettlementPage({ id }: { id: number }) {
   const send = useSendSettlement()
   const reopen = useReopenSettlement()
   const remove = useDeleteSettlement()
+  const draft = useGmailDraft()
   const navigate = useNavigate()
   const s = settlement.data
-  const busy = send.isPending || reopen.isPending || remove.isPending
+  const busy = send.isPending || reopen.isPending || remove.isPending || draft.isPending
 
   return (
     <div className="space-y-6">
@@ -369,7 +372,9 @@ export function SettlementPage({ id }: { id: number }) {
       >
         <ArrowLeftIcon className="size-4" /> Rozliczenia
       </Link>
-      <ErrorLine error={settlement.error ?? send.error ?? reopen.error ?? remove.error} />
+      <ErrorLine
+        error={settlement.error ?? send.error ?? reopen.error ?? remove.error ?? draft.error}
+      />
       {s && (
         <>
           <div className="flex flex-wrap items-center gap-3">
@@ -416,6 +421,11 @@ export function SettlementPage({ id }: { id: number }) {
                   </Button>
                 </>
               )}
+              {s.status !== 'draft' && (
+                <Button disabled={busy} onClick={() => draft.mutate(id)}>
+                  <MailIcon /> {s.drafted_at ? 'Nowy szkic w Gmailu' : 'Szkic w Gmailu'}
+                </Button>
+              )}
               {s.status === 'sent' && (
                 <Button variant="outline" disabled={busy} onClick={() => reopen.mutate(id)}>
                   <Undo2Icon /> Cofnij do szkicu
@@ -427,6 +437,25 @@ export function SettlementPage({ id }: { id: number }) {
             <p className="text-sm text-muted-foreground">
               Szkic przelicza się na bieżąco. Po oznaczeniu jako wysłane suma się zamraża, a jego
               transakcji nie da się edytować.
+            </p>
+          )}
+          {s.drafted_at && (
+            <p className="text-sm">
+              Szkic maila do rodziców utworzony{' '}
+              {new Date(s.drafted_at).toLocaleString('pl-PL', {
+                timeZone: 'Europe/Warsaw',
+                dateStyle: 'short',
+                timeStyle: 'short',
+              })}
+              .{' '}
+              <a
+                className="underline underline-offset-4"
+                href="https://mail.google.com/mail/#drafts"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Otwórz wersje robocze w Gmailu
+              </a>
             </p>
           )}
           {s.payments.length > 0 && (

@@ -149,6 +149,11 @@ export const useSendSettlement = () =>
 export const useReopenSettlement = () =>
   useSettlementMutation((id: number) => api.post<Settlement>(`/settlements/${id}/reopen`, {}))
 
+export const useGmailDraft = () =>
+  useSettlementMutation((id: number) =>
+    api.post<Settlement>(`/settlements/${id}/gmail-draft`, {}),
+  )
+
 export const useDeleteSettlement = () =>
   useSettlementMutation((id: number) => api.delete<void>(`/settlements/${id}`))
 

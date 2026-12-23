@@ -15,8 +15,9 @@ def serve_frontend(app: FastAPI, static_dir: Path) -> None:
 
     @app.get("/{path:path}", include_in_schema=False)
     def frontend(path: str, request: Request) -> FileResponse:
-        file = (root / path).resolve()
-        if path and file.is_relative_to(root) and file.is_file():
+        # A NUL byte (%00) is no file name; resolving it would raise.
+        file = (root / path).resolve() if "\0" not in path else root
+        if file.is_relative_to(root) and file.is_file():
             return FileResponse(file)
         # A browser navigating to /pulpit wants the page; a script calling a wrong API path
         # wants a 404.

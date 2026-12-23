@@ -8,7 +8,10 @@ services:
       - path: .env
         required: false
     environment:
-      SKARBONKA_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-skarbonka}:${POSTGRES_PASSWORD:-skarbonka}@db:5432/${POSTGRES_DB:-skarbonka}
+      # Credentials go in libpq variables, not the URL, so any character in a password works.
+      SKARBONKA_DATABASE_URL: postgresql+psycopg://db:5432/${POSTGRES_DB:-skarbonka}
+      PGUSER: ${POSTGRES_USER:-skarbonka}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-skarbonka}
       SKARBONKA_MODELS_DIR: /app/models
       SKARBONKA_GMAIL_DIR: /gmail
     ports:

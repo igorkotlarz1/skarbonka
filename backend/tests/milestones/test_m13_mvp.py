@@ -89,6 +89,7 @@ def test_app_serves_the_built_frontend_beside_the_api(tmp_path: Path) -> None:
         assert client.get("/assets/app.js").text == "console.log(1)"
         assert client.get("/no-such-api").status_code == 404
         assert "secret" not in client.get("/%2E%2E/secret.txt").text
+        assert client.get("/%00").status_code == 404
 
 
 def test_reopened_settlement_releases_its_lines(db: Session, client: TestClient) -> None:
@@ -99,7 +100,9 @@ def test_reopened_settlement_releases_its_lines(db: Session, client: TestClient)
         allocation.category_id = category_by_path(db, "Inne").id
     db.commit()
     period = {"period_start": "2026-01-05", "period_end": "2026-02-04"}
-    created = client.post("/settlements", json=period).json()
+    response = client.post("/settlements", json=period)
+    assert response.status_code == 201, response.text
+    created = response.json()
     assert client.post(f"/settlements/{created['id']}/send").status_code == 200
     claimed = select(Allocation).where(Allocation.settlement_id == created["id"])
     assert db.scalars(claimed).all()

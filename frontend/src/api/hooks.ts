@@ -8,6 +8,7 @@ import {
   type BulkChange,
   type BulkResult,
   type Category,
+  type Dashboard,
   type LinkPayments,
   type PatchResult,
   type RefundCandidate,
@@ -161,3 +162,13 @@ export const useLinkPayments = () =>
   useSettlementMutation(({ id, body }: { id: number; body: LinkPayments }) =>
     api.post<Settlement>(`/settlements/${id}/payments`, body),
   )
+
+export type DashboardView = 'settlements' | 'mine'
+
+export function useDashboard(view: DashboardView, from: string, to: string) {
+  return useQuery({
+    queryKey: ['dashboard', view, from, to],
+    queryFn: () => api.get<Dashboard>('/dashboard', { view, date_from: from, date_to: to }),
+    placeholderData: keepPreviousData,
+  })
+}

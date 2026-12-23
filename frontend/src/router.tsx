@@ -3,6 +3,8 @@
 import { createRootRoute, createRoute, createRouter, redirect } from '@tanstack/react-router'
 
 import { Layout } from '@/components/layout'
+import { DashboardPage } from '@/pages/dashboard'
+import { parseDashboardSearch } from '@/pages/dashboard-search'
 import { ReviewPage } from '@/pages/review'
 import { SettlementPage, SettlementsPage } from '@/pages/settlements'
 import { parseTransactionSearch } from '@/pages/transaction-search'
@@ -14,8 +16,15 @@ const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
   beforeLoad: () => {
-    throw redirect({ to: '/transakcje' })
+    throw redirect({ to: '/pulpit' })
   },
+})
+
+export const dashboardRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/pulpit',
+  validateSearch: parseDashboardSearch,
+  component: DashboardPage,
 })
 
 export const transactionsRoute = createRoute({
@@ -49,6 +58,7 @@ const settlementRoute = createRoute({
 export const router = createRouter({
   routeTree: rootRoute.addChildren([
     indexRoute,
+    dashboardRoute,
     transactionsRoute,
     reviewRoute,
     settlementsRoute,

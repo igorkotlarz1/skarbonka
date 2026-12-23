@@ -1242,6 +1242,73 @@
      }
     }
    }
+  },
+  "/dashboard": {
+   "get": {
+    "tags": [
+     "dashboard"
+    ],
+    "summary": "Get Dashboard",
+    "operationId": "get_dashboard_dashboard_get",
+    "parameters": [
+     {
+      "name": "date_from",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date",
+       "title": "Date From"
+      }
+     },
+     {
+      "name": "date_to",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date",
+       "title": "Date To"
+      }
+     },
+     {
+      "name": "view",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "settlements",
+        "mine"
+       ],
+       "type": "string",
+       "default": "settlements",
+       "title": "View"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DashboardOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
@@ -1535,6 +1602,48 @@
     ],
     "title": "CategoryOut"
    },
+   "CategorySumOut": {
+    "properties": {
+     "category_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category Id"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "total": {
+      "type": "string",
+      "title": "Total"
+     },
+     "previous_total": {
+      "type": "string",
+      "title": "Previous Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "category_id",
+     "name",
+     "total",
+     "previous_total"
+    ],
+    "title": "CategorySumOut"
+   },
    "CategoryTotalOut": {
     "properties": {
      "category": {
@@ -1590,6 +1699,83 @@
      "period_end"
     ],
     "title": "CreateIn"
+   },
+   "DashboardOut": {
+    "properties": {
+     "date_from": {
+      "type": "string",
+      "format": "date",
+      "title": "Date From"
+     },
+     "date_to": {
+      "type": "string",
+      "format": "date",
+      "title": "Date To"
+     },
+     "previous_from": {
+      "type": "string",
+      "format": "date",
+      "title": "Previous From"
+     },
+     "previous_to": {
+      "type": "string",
+      "format": "date",
+      "title": "Previous To"
+     },
+     "total": {
+      "type": "string",
+      "title": "Total"
+     },
+     "previous_total": {
+      "type": "string",
+      "title": "Previous Total"
+     },
+     "change": {
+      "type": "string",
+      "title": "Change"
+     },
+     "change_percent": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Change Percent"
+     },
+     "categories": {
+      "items": {
+       "$ref": "#/components/schemas/CategorySumOut"
+      },
+      "type": "array",
+      "title": "Categories"
+     },
+     "needs_review": {
+      "type": "integer",
+      "title": "Needs Review"
+     },
+     "awaiting_refund": {
+      "type": "string",
+      "title": "Awaiting Refund"
+     }
+    },
+    "type": "object",
+    "required": [
+     "date_from",
+     "date_to",
+     "previous_from",
+     "previous_to",
+     "total",
+     "previous_total",
+     "change",
+     "change_percent",
+     "categories",
+     "needs_review",
+     "awaiting_refund"
+    ],
+    "title": "DashboardOut"
    },
    "HTTPValidationError": {
     "properties": {

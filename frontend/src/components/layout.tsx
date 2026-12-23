@@ -6,11 +6,18 @@ export function Layout() {
   return (
     <div className="min-h-svh bg-background text-foreground">
       <header className="border-b">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-4">
-          <Link to="/transakcje" className="font-heading text-lg font-semibold">
+        <div className="mx-auto flex min-h-14 max-w-7xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2 sm:py-0">
+          <Link to="/pulpit" className="font-heading text-lg font-semibold">
             🐷 Skarbonka
           </Link>
-          <nav className="flex gap-4 text-sm">
+          <nav className="order-last flex w-full gap-4 text-sm sm:order-none sm:w-auto">
+            <Link
+              to="/pulpit"
+              className="text-muted-foreground hover:text-foreground"
+              activeProps={{ className: 'text-foreground font-medium' }}
+            >
+              Pulpit
+            </Link>
             <Link
               to="/transakcje"
               className="text-muted-foreground hover:text-foreground"

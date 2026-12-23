@@ -20,6 +20,8 @@ export type SettlementListItem = Schemas['SettlementListItem']
 export type SettlementCreate = Schemas['CreateIn']
 export type RefundCandidate = Schemas['CandidateOut']
 export type LinkPayments = Schemas['LinkIn']
+export type Dashboard = Schemas['DashboardOut']
+export type CategorySum = Schemas['CategorySumOut']
 
 export class ApiError extends Error {
   readonly status: number

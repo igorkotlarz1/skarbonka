@@ -79,3 +79,9 @@ Entries are appended by `/end-session`, newest at the bottom. `/start-session` r
 - Decisions: a second, parallel M11 (own client, own OAuth flow, own token format) was written in another session while this one ran; `main`'s version (google-auth-oauthlib, draft id stored on the settlement) stays the base and that PR is closed as superseded. Only the missing hardening was ported.
 - Hard parts: `gmail.compose` also allows sending mail, so only our code keeps it to `drafts.create` and the token file is as sensitive as a password; google-auth raises `RefreshError`, not a `requests` error, when Google refuses its automatic refresh.
 - Next: owner runs the first real `gmail-auth`; M12 (dashboard).
+
+## 2026-12-23 M12: dashboard
+- Done: `GET /dashboard` (`domain/dashboard.py`, sums grouped by top-level category in SQL) and the "Pulpit" page, now the start page: two views (settlements without personal spending, my spending with it), month stepper and custom range, four tiles (total, change, needs review, awaiting refund), donut and current-vs-previous bars, click through to the transaction list, light and dark, phone width. Gate M12: 4 tests (121 gates, 157 in the suite).
+- Decisions: "previous period" is the equal number of days just before the range, so a 31-day month compares with 31 days, not with the calendar month before. A category keeps its colour whatever its rank. ECharts 6 (approved) with a small wrapper of our own instead of a React binding.
+- Hard parts: a fifth nav link pushed the header past a phone screen, so the nav now wraps below `sm`; the single JS bundle is about 1 MB (345 kB gzipped), fine for a tailnet app, split it if it ever matters.
+- Next: M13 (MVP acceptance).

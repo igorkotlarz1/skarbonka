@@ -79,10 +79,13 @@ def inspect(paths: Sequence[Path]) -> int:
     return status
 
 
-def seed_command(file: Path | None) -> int:
+def seed_command(file: Path | None, if_empty: bool = False) -> int:
     """Load the category tree, merchants and rules from TOML into the database."""
+    from sqlalchemy import select
+
     from skarbonka.api.deps import session_factory
     from skarbonka.categorization.seed import DEFAULT_SEED_FILE, load_seed, seed
+    from skarbonka.db.models import Rule
     from skarbonka.domain.categorize import categorize
 
     path = file or DEFAULT_SEED_FILE
@@ -93,6 +96,10 @@ def seed_command(file: Path | None) -> int:
         return 1
     categories = sum(1 + len(c.children) for c in config.category)
     with session_factory()() as session:
+        # Seeding again would reset seeded rules, so a container start only fills a new database.
+        if if_empty and session.scalar(select(Rule.id).limit(1)) is not None:
+            print("Already seeded.")
+            return 0
         seed(session, config)
         stats = categorize(session)
         session.commit()
@@ -202,6 +209,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "seed", help="load categories, merchants and rules from categories.toml"
     )
     seed_cmd.add_argument("--file", type=Path, default=None, help="another TOML file")
+    seed_cmd.add_argument("--if-empty", action="store_true", help="only when there are no rules")
     for name, help_text in (
         ("train", "train the category classifier and save it to models/ (prints metrics)"),
         ("evaluate", "compare classifier backends on a merchant-grouped split (no saving)"),
@@ -227,7 +235,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "inspect":
         return inspect(args.files)
     if args.command == "seed":
-        return seed_command(args.file)
+        return seed_command(args.file, args.if_empty)
     return 2  # pragma: no cover - argparse rejects unknown commands
 
 

@@ -1,5 +1,34 @@
-# Local services. Start the database with: docker compose up -d db
+# The whole app: docker compose up -d --build   (then open http://localhost:8000)
+# Only the database, for development: docker compose up -d db
 services:
+  app:
+    build: .
+    image: skarbonka-app
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Credentials go in libpq variables, not the URL, so any character in a password works.
+      SKARBONKA_DATABASE_URL: postgresql+psycopg://db:5432/${POSTGRES_DB:-skarbonka}
+      PGUSER: ${POSTGRES_USER:-skarbonka}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-skarbonka}
+      SKARBONKA_MODELS_DIR: /app/models
+      SKARBONKA_GMAIL_DIR: /gmail
+    ports:
+      # Localhost only: the app has no login (remote access is M14, over Tailscale).
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    volumes:
+      - models:/app/models
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
   db:
     image: pgvector/pgvector:pg17
     container_name: skarbonka-db
@@ -23,3 +52,4 @@ services:
 
 volumes:
   pgdata:
+  models:

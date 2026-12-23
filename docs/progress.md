@@ -85,3 +85,9 @@ Entries are appended by `/end-session`, newest at the bottom. `/start-session` r
 - Decisions: "previous period" is the equal number of days just before the range, so a 31-day month compares with 31 days, not with the calendar month before. A category keeps its colour whatever its rank. ECharts 6 (approved) with a small wrapper of our own instead of a React binding.
 - Hard parts: a fifth nav link pushed the header past a phone screen, so the nav now wraps below `sm`; the single JS bundle is about 1 MB (345 kB gzipped), fine for a tailnet app, split it if it ever matters.
 - Next: M13 (MVP acceptance).
+
+## 2026-12-23 M13: MVP acceptance
+- Done: regression test of the settlement total against the notebook's rules (2834.74 on `plain.csv`), `docs/mvp-acceptance.md` mapping every MVP metric to a test or an owner check, coverage of importers and settlements enforced in CI (at least 90% each), `Dockerfile` + `app` service so `docker compose up` runs the whole app, a CI `compose` smoke job, README setup. Gate M13: 4 tests (125 gates, 161 in the suite). New dev dependency: pytest-cov (approved with the plan).
+- Not done (owner): compare with a real `tracker.ipynb` run, label about 300 transactions and run `evaluate`, time a review, create a real Gmail draft, first real settlement.
+- Decisions: the API serves the built frontend (one image, Ubuntu 24.04, CPU embeddings); the port is bound to localhost because there is no login; a container start seeds only a database without rules; the Gmail token folder is mounted by an opt-in override file.
+- Next: owner checks; M14 (OptiPlex + Tailscale).

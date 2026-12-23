@@ -44,20 +44,44 @@ flowchart LR
 
 **Stack:** Python 3.12 · FastAPI · SQLAlchemy 2 · PostgreSQL + pgvector · React + TypeScript · shadcn/ui · ECharts · llama.cpp / Ollama · Tailscale · scikit-learn · MLflow · Docker Compose
 
-## Getting started
+## Run the app
 
-> Early development: the backend skeleton runs; features land milestone by milestone.
-
-Requirements: Docker (Engine or Desktop), [uv](https://docs.astral.sh/uv/), Node.js LTS (from the frontend milestone on), and later a local OpenAI-compatible LLM server (llama.cpp or Ollama) on a GPU with 8 GB VRAM for the LLM features.
+Requirements: Docker (Engine or Desktop). From a clean clone:
 
 ```bash
 git clone https://github.com/igorkotlarz1/skarbonka.git
 cd skarbonka
+docker compose up -d --build     # first build downloads about 2 GB (CPU torch for the classifier)
+# open http://localhost:8000
+```
+
+The container migrates the database and, on a new one, loads the starting categories and rules.
+It listens on localhost only: the app has no login.
+
+1. Import an ING CSV export on the **Transakcje** page.
+2. Categorize what is left on **Przegląd** and mark personal spending.
+3. On **Rozliczenia** create the settlement, download the PDF and Excel, and send it.
+
+Optional settings go in `.env` (see [`.env.example`](.env.example)). For Gmail drafts follow
+[`docs/gmail.md`](docs/gmail.md), then start with the override that shares the token folder:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.gmail.yml up -d
+```
+
+Commands run inside the container, for example `docker compose exec app skarbonka train`.
+
+## Development
+
+Requirements: Docker, [uv](https://docs.astral.sh/uv/) and Node.js LTS.
+
+```bash
 cp .env.example .env
 docker compose up -d db
 cd backend
-uv sync
+uv sync                              # add --extra embeddings to train the classifier
 uv run alembic upgrade head
+uv run skarbonka seed
 uv run pytest -q
 uv run uvicorn skarbonka.api.main:app --reload   # http://localhost:8000/health
 ```
@@ -75,7 +99,7 @@ npm run api:types    # after an API change: regenerate src/api/schema.ts from th
 
 | Stage | Scope | Status |
 | --- | --- | --- |
-| MVP | ING import, rules + ML categorization, review, settlements, PDF/Excel, Gmail draft, basic dashboard | In progress |
+| MVP | ING import, rules + ML categorization, review, settlements, PDF/Excel, Gmail draft, basic dashboard | Built; [owner acceptance](docs/mvp-acceptance.md) open |
 | 2 | Local LLM categorization, background jobs, retraining from corrections, MLflow, mBank import | Planned |
 | 3 | Trends, anomalies, per-category forecasts with conformal intervals | Planned |
 | 4 | AI assistant: MCP tools, text-to-SQL, approved actions, voice | Planned |

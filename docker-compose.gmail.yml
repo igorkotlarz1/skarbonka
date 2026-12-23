@@ -1,0 +1,7 @@
+# Lets the container create Gmail drafts with the token `skarbonka gmail-auth` saved on the host:
+#   docker compose -f docker-compose.yml -f docker-compose.gmail.yml up -d
+# The folder must exist first (Docker would create it owned by root).
+services:
+  app:
+    volumes:
+      - ${HOME}/.config/skarbonka:/gmail

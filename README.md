@@ -1,8 +1,8 @@
 # Skarbonka
 
-**Local-first AI for settling household expenses.** Import a bank CSV, let rules, ML and a local LLM sort the spending, untick what's personal, and send a clean settlement report. All of it runs on your own machine.
+**Local-first AI for settling household expenses.** Import a bank CSV, let rules and ML sort the spending, untick what's personal, and send a clean settlement report. All of it runs on your own machine. A local LLM for the cases rules and ML can't decide is planned.
 
-![status](https://img.shields.io/badge/status-early%20development-orange)
+![status](https://img.shields.io/badge/status-MVP%20built-orange)
 ![python](https://img.shields.io/badge/python-3.12-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
@@ -12,21 +12,30 @@ I buy groceries for the household and get reimbursed by my parents. Until now th
 
 ## Features
 
-- [ ] **Smart CSV import (ING):** detects encoding and header, skips bank boilerplate, deduplicates, and checks totals against the bank's own summary
-- [ ] **Layered categorization:** your rules → merchant memory → ML classifier → local LLM, each with a confidence score and a review queue
-- [ ] **Personal vs shared:** one click to exclude a purchase, or split a receipt into parts
-- [ ] **Settlements:** any period, PDF + Excel report, Gmail draft, automatic matching of the refund transfer
-- [ ] **Dashboard:** category breakdown, trends, and next-month forecasts with uncertainty bands
+Built in the MVP (owner acceptance on real data is still [open](docs/mvp-acceptance.md)):
+
+- [x] **CSV import (ING):** detects encoding and header, skips bank boilerplate, deduplicates, and checks totals against the bank's own summary
+- [x] **Layered categorization:** your rules → merchant memory → ML classifier, with a review queue for the rest
+- [x] **Personal vs shared:** one click to exclude a purchase, or split a receipt into parts
+- [x] **Settlements:** any period, PDF + Excel report, Gmail draft, matching of the refund transfer
+- [x] **Dashboard:** summary tiles and category charts
+
+Planned (see the [roadmap](#roadmap)):
+
+- [ ] **Local LLM** as the last categorization layer
+- [ ] **Forecasts:** trends and next-month forecasts with uncertainty bands
 - [ ] **AI assistant:** ask about your spending in Polish or English, backed by tools over MCP and read-only text-to-SQL
 
 ## Privacy by design
 
-- Every model (LLM, embeddings, speech) runs locally behind an OpenAI-compatible API (llama.cpp or Ollama). The app refuses non-local model endpoints, and there is no cloud fallback.
+- The planned models (LLM, embeddings, speech) are designed to run locally behind an OpenAI-compatible API (llama.cpp or Ollama). The design has the app refuse non-local model endpoints, with no cloud fallback.
 - Self-hosted on a home server, reachable only over Tailscale. Nothing is exposed to the internet.
 - Real bank exports never leave the machine and never enter the repo. Tests and the demo use synthetic data only.
 - The only outbound traffic is the finished report you choose to email.
 
 ## Architecture
+
+Target design. The local LLM, job queue and MCP server are not built yet.
 
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': {'background': '#ffffff', 'primaryColor': '#eef2ff', 'primaryTextColor': '#111827', 'primaryBorderColor': '#6366f1', 'lineColor': '#9ca3af', 'edgeLabelBackground': '#ffffff'}}}%%
@@ -42,7 +51,9 @@ flowchart LR
     API --> Mail[Gmail draft: PDF + Excel]
 ```
 
-**Stack:** Python 3.12 · FastAPI · SQLAlchemy 2 · PostgreSQL + pgvector · React + TypeScript · shadcn/ui · ECharts · llama.cpp / Ollama · Tailscale · scikit-learn · MLflow · Docker Compose
+**Stack:** Python 3.12 · FastAPI · SQLAlchemy 2 · PostgreSQL + pgvector · React + TypeScript · shadcn/ui · ECharts · scikit-learn · Docker Compose
+
+**Planned:** llama.cpp / Ollama · MLflow · Tailscale
 
 ## Run the app
 
